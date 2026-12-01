@@ -1,0 +1,2 @@
+Number_of_Patients,K,Number_of_Edges,Network_Density,Average_Degree,Minimum_Degree,Maximum_Degree,Isolated_Nodes,Number_of_Connected_Components,Largest_Component_Size,Average_Edge_Weight,Minimum_Edge_Weight,Maximum_Edge_Weight,Symmetric,Diagonal_Zero
+705,10,5428,0.02187298517085751,15.398581560283688,10,59,0,2,692,0.7449883873361515,0.6177614191326705,1.0,True,True
