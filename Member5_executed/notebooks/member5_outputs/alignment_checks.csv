@@ -1,0 +1,9 @@
+,value
+patient_id encodes row number,True
+rows: data.csv == matrix,True
+rows: clinical file == matrix,True
+omics columns identical in data.csv and subtypes file,True
+cnv_clean ids == patient_order,True
+mutation_clean ids == patient_order,True
+duplicate patient ids,0
+Member 2 RNA Id == 1..n in patient_order sequence,True

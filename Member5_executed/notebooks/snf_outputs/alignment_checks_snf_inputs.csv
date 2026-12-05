@@ -1,0 +1,10 @@
+,passed
+all four tables have n rows,True
+Member 2 Id == 1..n for RNA and Protein,True
+Member 3 patient_id == source_row_000001..n,True
+RNA matrix == z-score of data.csv rs_* (same rows/order),True
+Protein matrix == z-score of data.csv pp_* (same rows/order),True
+CNV matrix == data.csv cn_* values (same rows/order),True
+Mutation matrix == data.csv mu_* values (same rows/order),True
+no clinical / outcome column among the SNF features,True
+no duplicated rows in source data.csv,True

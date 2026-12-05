@@ -1,0 +1,18 @@
+,value
+shape,"(705, 705)"
+square,True
+n_nan,0
+n_inf,0
+min,0.0001420903964056537
+max,0.5
+non_negative,True
+max_asymmetry,0.0
+symmetric,True
+diag_min,0.5
+diag_max,0.5
+diag_constant,True
+n_patient_ids,705
+ids_match_matrix,True
+ids_unique,True
+n_zero_degree_rows,0
+source,"Fused SNF matrix: /downloads/run/notebooks/snf_outputs/fused_similarity_matrix.npy | params: {'layers': ['RNA', 'Protein', 'CNV', 'Mutation'], 'distance': {'RNA': 'euclidean', 'Protein': 'euclidean', 'CNV': 'manhattan', 'Mutation': 'jaccard'}, 'K_neighbours': 20, 'mu': 0.5, 'iterations': 20, 'n_patients': 705, 'features': {'RNA': 604, 'Protein': 223, 'CNV': 860, 'Mutation': 249}, 'mutation_patients_with_no_retained_mutation': 13, 'patient_identity': 'row positions of data.csv (source_row_######); NOT verified TCGA barcodes', 'implementation': 'snf_utils.py (cross-diffusion, Wang et al. 2014); not an average of networks'}"

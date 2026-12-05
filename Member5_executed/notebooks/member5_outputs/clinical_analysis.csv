@@ -1,0 +1,48 @@
+variable,n_tested,n_excluded_missing_or_uninformative,test,p,effect_cramers_v,min_expected,p_adj_BH,significant_FDR_0.05,table_type,category,cluster,n,pct_of_cluster,run_mode
+ER Status,549.0,156.0,Chi-square,1.413463299279697e-82,0.8215671087063973,32.21311475409836,7.067316496398484e-82,True,test_summary,,,,,FINAL
+PR Status,546.0,159.0,Chi-square,5.616054999834006e-54,0.6620126904655003,45.5989010989011,1.4040137499585015e-53,True,test_summary,,,,,FINAL
+HER2 Status,543.0,162.0,Chi-square,0.5360626867362371,0.026554301106711566,20.74769797421731,0.6700783584202964,False,test_summary,,,,,FINAL
+Histological type,705.0,0.0,Chi-square,1.8813619970653324e-09,0.22626428641923588,30.102127659574467,3.1356033284422207e-09,True,test_summary,,,,,FINAL
+Vital status,705.0,0.0,Chi-square,0.8744465109379377,0.005951115968634358,21.6,0.8744465109379377,False,test_summary,,,,,FINAL
+ER Status,,,,,,,,,descriptive_counts,Indeterminate,1.0,0.0,0.0,FINAL
+ER Status,,,,,,,,,descriptive_counts,Indeterminate,2.0,2.0,0.4,FINAL
+ER Status,,,,,,,,,descriptive_counts,Missing (NaN),1.0,23.0,14.2,FINAL
+ER Status,,,,,,,,,descriptive_counts,Missing (NaN),2.0,99.0,18.2,FINAL
+ER Status,,,,,,,,,descriptive_counts,Negative,1.0,115.0,71.0,FINAL
+ER Status,,,,,,,,,descriptive_counts,Negative,2.0,20.0,3.7,FINAL
+ER Status,,,,,,,,,descriptive_counts,Not Performed,1.0,7.0,4.3,FINAL
+ER Status,,,,,,,,,descriptive_counts,Not Performed,2.0,20.0,3.7,FINAL
+ER Status,,,,,,,,,descriptive_counts,Performed but Not Available,1.0,1.0,0.6,FINAL
+ER Status,,,,,,,,,descriptive_counts,Performed but Not Available,2.0,4.0,0.7,FINAL
+ER Status,,,,,,,,,descriptive_counts,Positive,1.0,16.0,9.9,FINAL
+ER Status,,,,,,,,,descriptive_counts,Positive,2.0,398.0,73.3,FINAL
+PR Status,,,,,,,,,descriptive_counts,Indeterminate,1.0,1.0,0.6,FINAL
+PR Status,,,,,,,,,descriptive_counts,Indeterminate,2.0,3.0,0.6,FINAL
+PR Status,,,,,,,,,descriptive_counts,Missing (NaN),1.0,23.0,14.2,FINAL
+PR Status,,,,,,,,,descriptive_counts,Missing (NaN),2.0,99.0,18.2,FINAL
+PR Status,,,,,,,,,descriptive_counts,Negative,1.0,119.0,73.5,FINAL
+PR Status,,,,,,,,,descriptive_counts,Negative,2.0,74.0,13.6,FINAL
+PR Status,,,,,,,,,descriptive_counts,Not Performed,1.0,8.0,4.9,FINAL
+PR Status,,,,,,,,,descriptive_counts,Not Performed,2.0,20.0,3.7,FINAL
+PR Status,,,,,,,,,descriptive_counts,Performed but Not Available,1.0,1.0,0.6,FINAL
+PR Status,,,,,,,,,descriptive_counts,Performed but Not Available,2.0,4.0,0.7,FINAL
+PR Status,,,,,,,,,descriptive_counts,Positive,1.0,10.0,6.2,FINAL
+PR Status,,,,,,,,,descriptive_counts,Positive,2.0,343.0,63.2,FINAL
+HER2 Status,,,,,,,,,descriptive_counts,Equivocal,1.0,1.0,0.6,FINAL
+HER2 Status,,,,,,,,,descriptive_counts,Equivocal,2.0,8.0,1.5,FINAL
+HER2 Status,,,,,,,,,descriptive_counts,Missing (NaN),1.0,29.0,17.9,FINAL
+HER2 Status,,,,,,,,,descriptive_counts,Missing (NaN),2.0,116.0,21.4,FINAL
+HER2 Status,,,,,,,,,descriptive_counts,Negative,1.0,108.0,66.7,FINAL
+HER2 Status,,,,,,,,,descriptive_counts,Negative,2.0,349.0,64.3,FINAL
+HER2 Status,,,,,,,,,descriptive_counts,Not Available,1.0,1.0,0.6,FINAL
+HER2 Status,,,,,,,,,descriptive_counts,Not Available,2.0,7.0,1.3,FINAL
+HER2 Status,,,,,,,,,descriptive_counts,Positive,1.0,23.0,14.2,FINAL
+HER2 Status,,,,,,,,,descriptive_counts,Positive,2.0,63.0,11.6,FINAL
+Histological type,,,,,,,,,descriptive_counts,infiltrating ductal carcinoma,1.0,158.0,97.5,FINAL
+Histological type,,,,,,,,,descriptive_counts,infiltrating ductal carcinoma,2.0,416.0,76.6,FINAL
+Histological type,,,,,,,,,descriptive_counts,infiltrating lobular carcinoma,1.0,4.0,2.5,FINAL
+Histological type,,,,,,,,,descriptive_counts,infiltrating lobular carcinoma,2.0,127.0,23.4,FINAL
+Vital status,,,,,,,,,descriptive_counts,Alive (0),1.0,141.0,87.0,FINAL
+Vital status,,,,,,,,,descriptive_counts,Alive (0),2.0,470.0,86.6,FINAL
+Vital status,,,,,,,,,descriptive_counts,Deceased (1),1.0,21.0,13.0,FINAL
+Vital status,,,,,,,,,descriptive_counts,Deceased (1),2.0,73.0,13.4,FINAL
