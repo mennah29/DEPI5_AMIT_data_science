@@ -1,0 +1,3 @@
+modality,additional_log_transform,reason
+RNA,No,Source log/normalization status not yet verified; avoid double-transforming.
+Protein,No,Signed values; log1p is not generally valid and source normalization is unverified.

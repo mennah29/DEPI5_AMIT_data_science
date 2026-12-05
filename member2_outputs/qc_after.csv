@@ -1,0 +1,3 @@
+modality,patients,features,missing_cells,missing_features,constant_features,duplicate_feature_vectors,min,max,zero_fraction
+RNA,705,604,0,0,0,0,-4.185547460009586,7.149953934639011,0.0
+Protein,705,223,0,0,0,0,-8.90995898693789,12.03084207776745,0.0
