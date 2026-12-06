@@ -1,0 +1,12 @@
+run_mode,K,test,setting,ARI_vs_reference
+FINAL,2,reference,"seed=42, kmeans, n_init=20",1.0
+FINAL,2,algorithm parameter,discretize,0.7583511947151848
+FINAL,2,algorithm parameter,n_init_5,1.0
+FINAL,2,algorithm parameter,n_init_50,1.0
+FINAL,2,graph sparsification,top-20 neighbours,0.7196423072555174
+FINAL,2,graph sparsification,top-50 neighbours,0.8097978181616007
+FINAL,2,graph sparsification,top-100 neighbours,0.9199030178932152
+FINAL,2,20 seeds,mean pairwise ARI,1.0
+FINAL,2,20 seeds,min pairwise ARI,1.0
+FINAL,2,80% subsample (30x),mean ARI,0.9666758157297256
+FINAL,2,80% subsample (30x),min ARI,0.9234772423444628
