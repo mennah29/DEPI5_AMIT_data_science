@@ -5,27 +5,26 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from dash import Dash, Input, Output, State, ctx, dash_table, dcc, html
+from dash import ALL, Dash, Input, Output, State, ctx, dash_table, dcc, html
+from dash.exceptions import PreventUpdate
 from dash.dash_table.Format import Format, Scheme
 from plotly.subplots import make_subplots
 
 DATA = Path(__file__).resolve().parent / "data"
 
-
-# 1. LOAD DATA
 patients = pd.read_csv(DATA / "patients.csv")
 evaluation = pd.read_csv(DATA / "evaluation.csv")
 stability = pd.read_csv(DATA / "stability.csv")
 clin_tests = pd.read_csv(DATA / "clinical_tests.csv")
 biomarkers = pd.read_csv(DATA / "biomarkers.csv")
 layer_contrib = pd.read_csv(DATA / "layer_contribution.csv", index_col=0)
-layer_contrib = layer_contrib.loc[["RNA", "Protein", "CNV", "Mutation"]]   
+layer_contrib = layer_contrib.loc[["RNA", "Protein", "CNV", "Mutation"]]
 layer_corr = pd.read_csv(DATA / "layer_correlation.csv", index_col=0)
 convergence = pd.read_csv(DATA / "convergence.csv")
 params = json.loads((DATA / "snf_parameters.json").read_text())
 
 _npz = np.load(DATA / "matrices.npz")
-MATS = {k: _npz[k] for k in _npz.files}                     
+MATS = {k: _npz[k] for k in _npz.files}
 _feat = np.load(DATA / "features.npz")
 FEAT_VALUES = _feat["values"]
 FEAT_INDEX = {name: i for i, name in enumerate(_feat["names"])}
@@ -34,25 +33,23 @@ N = len(patients)
 FINAL_K = int(patients["Cluster"].nunique())
 CLUSTERS = sorted(patients["Cluster"].unique())
 SIZES = patients["Cluster"].value_counts().sort_index()
-ORDER = np.argsort(patients["Cluster"].to_numpy(), kind="stable")   # patients grouped by cluster
+ORDER = np.argsort(patients["Cluster"].to_numpy(), kind="stable")
 BOUNDS = np.cumsum(np.bincount(patients["Cluster"].to_numpy() - 1))[:-1]
 ORDERED_IDS = patients["Patient_ID"].to_numpy()[ORDER]
 
-
-# 2. COLOURS + HELPERS
-NAVY, TEAL = "#1b3a5c", "#1a7a8c"
-CLUSTER_COLORS = ["#E4572E", "#17639B", "#54A24B", "#8E6BBF", "#F2B134", "#4FB3BF", "#9D755D", "#6B7280"]
-MODALITY_COLORS = {"RNA": "#1a7a8c", "Protein": "#8d6e63", "CNV": "#7a6c9d", "Mutation": "#c9a227"}
+NAVY, BLUE = "#16396F", "#3B82C4"
+CLUSTER_COLORS = ["#E8731A", "#1F5FAE", "#17A3A0", "#F2B134", "#6D5BD0", "#19A974", "#C0392B", "#5B6B80"]
+MODALITY_COLORS = {"RNA": "#35B6C4", "Protein": "#F2B134", "CNV": "#A58BDB", "Mutation": "#B5D957"}
 CAT_COLORS = {
-    "Positive": "#1a7a8c", "Negative": "#e0a030",
-    "Indeterminate": "#6d7785", "Equivocal": "#6d7785",
-    "Not Performed": "#aab2bd", "Performed but Not Available": "#8d96a3", "Not Available": "#8d96a3",
-    "Missing (NaN)": "#d3d8df", "Missing": "#d3d8df",
-    "infiltrating ductal carcinoma": "#1a7a8c", "infiltrating lobular carcinoma": "#e0a030",
-    "Alive (0)": "#1a7a8c", "Deceased (1)": "#e0a030",
+    "Positive": "#3B82C4", "Negative": "#16396F",
+    "Indeterminate": "#8795A8", "Equivocal": "#8795A8",
+    "Not Performed": "#B3C2D6", "Performed but Not Available": "#97A5B8", "Not Available": "#97A5B8",
+    "Missing (NaN)": "#DDE8F5", "Missing": "#DDE8F5",
+    "infiltrating ductal carcinoma": "#3B82C4", "infiltrating lobular carcinoma": "#16396F",
+    "Alive (0)": "#3B82C4", "Deceased (1)": "#16396F",
 }
 NETWORKS = {"RNA": "rna", "Protein": "protein", "CNV": "cnv", "Mutation": "mutation", "Fused (SNF)": "fused"}
-LAYER_INFO = {                    
+LAYER_INFO = {
     "RNA": ("RNA expression", "continuous, z-scored", "Euclidean"),
     "Protein": ("Protein abundance", "continuous (signed), z-scored", "Euclidean"),
     "CNV": ("Copy number", "discrete scores -2 … +2", "Manhattan"),
@@ -67,11 +64,13 @@ def ccolor(c):
 
 def style(fig, height=420, title=None):
     fig.update_layout(
-        template="plotly_white", height=height, title=dict(text=title, x=0.01, font_size=15) if title else None,
-        font=dict(family="Segoe UI, Arial, sans-serif", size=13, color="#26323f"),
+        template="plotly_white", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=height, title=dict(text=title, x=0.01, font_size=15) if title else None,
+        font=dict(family="Inter, Arial, sans-serif", size=13, color="#1E2A3B"),
         margin=dict(l=55, r=20, t=55 if title else 25, b=45),
         legend=dict(orientation="h", y=-0.18), hoverlabel=dict(font_size=12),
     )
+    fig.update_xaxes(gridcolor="#E3EDF8", linecolor="#DDE8F5", zerolinecolor="#DDE8F5")
+    fig.update_yaxes(gridcolor="#E3EDF8", linecolor="#DDE8F5", zerolinecolor="#DDE8F5")
     return fig
 
 
@@ -88,9 +87,28 @@ def card(*children, className="", **kw):
     return html.Div(list(children), className=f"card {className}".strip(), **kw)
 
 
-def kpi(value, label, sub=None):
-    return card(html.Div(value, className="value"), html.Div(label, className="label"),
-                html.Div(sub, className="sub") if sub else None, className="kpi")
+NAV = {"kpi-patients": "patients", "kpi-features": "biomarkers", "kpi-k": "clusters", "kpi-sil": "clusters",
+       "step-1": "methods", "step-2": "methods", "step-3": "networks", "step-4": "networks", "step-5": "clusters", "step-6": "clinical"}
+
+
+def nav_props(slot):
+    return {"id": {"type": "nav", "slot": slot}, "n_clicks": 0}
+
+
+def kpi(value, label, sub=None, icon="fa-circle", tone="blue", slot=None):
+    body = html.Div([
+        html.Div(html.I(className=f"fa-solid {icon}"), className=f"icon-bubble tone-{tone}"),
+        html.Div([html.Div(value, className="value"), html.Div(label, className="label"),
+                  html.Div(sub, className="sub") if sub else None]),
+    ], className="kpi-inner")
+    return card(body, className="kpi clickable" if slot else "kpi", **(nav_props(slot) if slot else {}))
+
+
+def panel(title, icon, *children):
+    return html.Div([
+        html.Div([html.I(className=f"fa-solid {icon}"), html.Span(title)], className="panel-head"),
+        html.Div(list(children), className="panel-body"),
+    ], className="panel")
 
 
 def html_table(df):
@@ -115,7 +133,6 @@ def fmt_q(q):
     return "<1e-300" if q < 1e-300 else f"{q:.1e}"
 
 
-# 3. FIGURE BUILDERS
 @lru_cache(maxsize=None)
 def heat_matrix(key):
     W = MATS[key].astype(float)[np.ix_(ORDER, ORDER)]
@@ -150,16 +167,16 @@ def within_between_figure():
         W = MATS[key].astype(float)
         ratios.append(W[same & ~eye].mean() / W[~same].mean())
         names.append(name)
-    colors = [TEAL if n != "Fused (SNF)" else NAVY for n in names]
+    colors = [BLUE if n != "Fused (SNF)" else NAVY for n in names]
     fig = go.Figure(go.Bar(x=names, y=ratios, marker_color=colors, text=[f"{r:.2f}" for r in ratios], textposition="outside"))
-    fig.add_hline(y=1, line_dash="dash", line_color="#999")
+    fig.add_hline(y=1, line_dash="dash", line_color="#5B6B80")
     fig.update_yaxes(title="within / between similarity", rangemode="tozero")
     return style(fig, 340, "Do the final clusters show up in each network?")
 
 
 def layer_contribution_figure():
     fig = go.Figure()
-    for col, color in zip(layer_contrib.columns, ["#c8d6e5", "#1a7a8c", "#1b3a5c"]):
+    for col, color in zip(layer_contrib.columns, ["#A9C9EE", "#3B82C4", "#16396F"]):
         k = col.split("_k")[-1]
         fig.add_trace(go.Bar(x=layer_contrib.index, y=layer_contrib[col], name=f"K = {k}", marker_color=color))
     fig.update_layout(barmode="group")
@@ -172,7 +189,7 @@ def convergence_figure():
     fig.add_trace(go.Scatter(x=convergence["iteration"], y=convergence["mean_matrix_change"], name="mean change of fused matrix",
                              mode="lines+markers", line_color=NAVY))
     fig.add_trace(go.Scatter(x=convergence["iteration"], y=convergence["view_disagreement"], name="disagreement between layers",
-                             mode="lines+markers", line_color=TEAL))
+                             mode="lines+markers", line_color=BLUE))
     fig.update_yaxes(type="log", title="value (log scale)")
     fig.update_xaxes(title="SNF iteration")
     return style(fig, 340, "SNF convergence")
@@ -180,7 +197,7 @@ def convergence_figure():
 
 def correlation_figure():
     fig = go.Figure(go.Heatmap(z=layer_corr.values, x=layer_corr.columns, y=layer_corr.index, zmin=0, zmax=1,
-                               colorscale="Teal", text=np.round(layer_corr.values, 2), texttemplate="%{text}",
+                               colorscale=[[0, "#F3F8FE"], [0.5, "#A9C9EE"], [1, "#16396F"]], text=np.round(layer_corr.values, 2), texttemplate="%{text}",
                                colorbar=dict(thickness=12)))
     fig.update_yaxes(autorange="reversed")
     return style(fig, 340, "Correlation between the networks")
@@ -199,10 +216,10 @@ def evaluation_figure():
         y = ev[col] * (100 if col == "min_size_frac" else 1)
         fig.add_trace(go.Scatter(x=ev["K"], y=y, mode="lines+markers", line_color=NAVY, showlegend=False,
                                  marker=dict(size=[13 if k == FINAL_K else 7 for k in ev["K"]],
-                                             color=[CLUSTER_COLORS[1] if k == FINAL_K else NAVY for k in ev["K"]]),
+                                             color=[CLUSTER_COLORS[0] if k == FINAL_K else NAVY for k in ev["K"]]),
                                  hovertemplate="K=%{x}<br>%{y:.3f}<extra></extra>"), r + 1, c + 1)
         fig.update_xaxes(dtick=1, row=r + 1, col=c + 1)
-    fig.add_hline(y=5, line_dash="dash", line_color="#c0392b", annotation_text="5% rule", row=2, col=2)
+    fig.add_hline(y=5, line_dash="dash", line_color="#3B82C4", annotation_text="5% rule", row=2, col=2)
     return style(fig, 560)
 
 
@@ -212,7 +229,7 @@ def scatter_figure(k):
     for c in sorted(labels.unique()):
         m = labels == c
         fig.add_trace(go.Scatter(x=patients.loc[m, "x"], y=patients.loc[m, "y"], mode="markers", name=f"Cluster {c} (n={m.sum()})",
-                                 marker=dict(size=7, color=ccolor(c), opacity=0.8, line=dict(width=0.5, color="white")),
+                                 marker=dict(size=8, color=ccolor(c), opacity=0.85, line=dict(width=0.5, color="white")),
                                  customdata=patients.loc[m, "Patient_ID"],
                                  hovertemplate="%{customdata}<extra>Cluster " + str(c) + "</extra>"))
     fig.update_xaxes(title="Spectral coordinate 1", zeroline=False)
@@ -228,7 +245,6 @@ def sizes_figure(k):
     return style(fig, 460, "Cluster sizes")
 
 
-# clinical 
 CLIN_VARS = {"ER Status": "ER.Status", "PR Status": "PR.Status", "HER2 Status": "HER2.Final.Status",
              "Histological type": "histological.type", "Vital status": "vital.status"}
 
@@ -265,7 +281,7 @@ def clinical_stats(label):
     significant = q < 0.05
     return card(
         html.H3("Statistical test"),
-        pill("Associated with clusters" if significant else "No evidence of association", TEAL if significant else "#8d96a3"),
+        pill("Associated with clusters" if significant else "No evidence of association", BLUE if significant else "#97A5B8"),
         html.Div(style={"height": "8px"}),
         stat_line("Test", row["test"]),
         stat_line("Patients tested", f"{int(row['n_tested'])}"),
@@ -280,7 +296,6 @@ def clinical_stats(label):
     )
 
 
-# biomarkers
 biomarkers["sign"] = np.where(biomarkers["highest_cluster"] == CLUSTERS[-1], 1, -1)
 biomarkers["signed_effect"] = biomarkers["effect"] * biomarkers["sign"]
 biomarkers["neglogq"] = -np.log10(biomarkers["p_adj_BH"].clip(lower=1e-300))
@@ -317,8 +332,8 @@ def volcano_figure(modality):
     top = sub.head(6)
     fig.add_trace(go.Scatter(x=top["signed_effect"], y=top["neglogq"], mode="text", text=top["gene_or_feature"], textposition="top center",
                              showlegend=False, hoverinfo="skip", textfont=dict(size=11)))
-    fig.add_hline(y=-np.log10(0.05), line_dash="dash", line_color="#999", annotation_text="q = 0.05", annotation_position="bottom right")
-    fig.add_vline(x=0, line_color="#bbb")
+    fig.add_hline(y=-np.log10(0.05), line_dash="dash", line_color="#5B6B80", annotation_text="q = 0.05", annotation_position="bottom right")
+    fig.add_vline(x=0, line_color="#B3C2D6")
     fig.update_xaxes(title=f"Signed effect size   ← higher in Cluster {CLUSTERS[0]}  |  higher in Cluster {CLUSTERS[-1]} →")
     fig.update_yaxes(title="-log10 (BH-adjusted q)")
     return style(fig, 480, "Candidate biomarkers (descriptive only)")
@@ -336,7 +351,7 @@ def feature_figure(feature):
         fig.update_yaxes(title="measured value (original scale)")
     elif row["modality"] == "CNV":
         states = np.unique(vals)
-        palette = {-2: "#2166ac", -1: "#92c5de", 0: "#e0e0e0", 1: "#f4a582", 2: "#b2182b"}
+        palette = {-2: "#35B6C4", -1: "#A9DDE3", 0: "#DDE8F5", 1: "#A9C9EE", 2: "#16396F"}
         for s in states:
             share = [100 * np.mean(vals[cl == c] == s) for c in CLUSTERS]
             fig.add_trace(go.Bar(x=[f"Cluster {c}" for c in CLUSTERS], y=share, name=f"score {int(s):+d}", marker_color=palette.get(int(s), "#999"),
@@ -351,7 +366,6 @@ def feature_figure(feature):
     return style(fig, 420, f"{row['gene_or_feature']} ({row['modality']}) by cluster")
 
 
-# patients
 _sim = MATS["fused"].astype(float)
 SORTED_OFFDIAG = np.sort(_sim[~np.eye(N, dtype=bool)])
 BOUNDARY_N = int((patients["nbr_agreement"] < 0.6).sum())
@@ -387,12 +401,10 @@ def patient_view(pid):
     return summary, fig, html_table(nb)
 
 
-# 4. TAB LAYOUTS
 def tab_overview():
     ev_final = evaluation[evaluation["K"] == FINAL_K].iloc[0]
     n_feat = sum(v for v in params["features"].values())
     sizes_txt = " / ".join(str(SIZES[c]) for c in CLUSTERS)
-    # facts used in the text are computed from the data so they never go stale
     er = patients[patients["ER.Status"].isin(["Positive", "Negative"])]
     er_pos = er.groupby("Cluster")["ER.Status"].apply(lambda s: (s == "Positive").mean() * 100)
     er_v = clin_tests.query("variable == 'ER Status' and table_type == 'test_summary'").iloc[0]["effect_cramers_v"]
@@ -412,17 +424,16 @@ def tab_overview():
 
     return html.Div([
         html.Div([
-            kpi(f"{N}", "patients", "same order in every layer"),
-            kpi(f"{n_feat:,}", "omics features", "RNA · protein · CNV · mutation"),
-            kpi(f"K = {FINAL_K}", "selected clusters", f"sizes {sizes_txt}"),
-            kpi(f"{ev_final['silhouette_distance']:.3f}", "silhouette score", "weak: patients form a continuum"),
+            kpi(f"{N}", "patients", "same order in every layer", "fa-users", "blue", "kpi-patients"),
+            kpi(f"{n_feat:,}", "omics features", "RNA · protein · CNV · mutation", "fa-database", "teal", "kpi-features"),
+            kpi(f"K = {FINAL_K}", "selected clusters", f"sizes {sizes_txt}", "fa-circle-nodes", "violet", "kpi-k"),
+            kpi(f"{ev_final['silhouette_distance']:.3f}", "silhouette score", "weak: patients form a continuum", "fa-chart-simple", "green", "kpi-sil"),
         ], className="grid grid-4"),
         html.H2("From raw data to clusters", className="section-title"),
-        html.Div([card(html.Div(str(i + 1), className="num"), html.H4(t), html.P(d), className="step")
+        html.Div([card(html.Div(str(i + 1), className="num"), html.H4(t), html.P(d), className="step clickable", **nav_props(f"step-{i + 1}"))
                   for i, (t, d) in enumerate(steps)], className="grid grid-6"),
-        html.H2("Main findings", className="section-title"),
         html.Div([
-            card(html.H3("What the analysis found"), html.Ul([
+            panel("Main findings", "fa-magnifying-glass-chart", html.H3("What the analysis found"), html.Ul([
                 html.Li(f"Overall structure is weak: silhouette stays between {ev_k['silhouette_distance'].min():.3f} and "
                         f"{ev_k['silhouette_distance'].max():.3f} for every K tested."),
                 html.Li(f"K = 2 is the best-supported split (eigengap {ev_final['eigengap_at_K']:.2f} vs {eg3:.2f} at K = 3) and is very "
@@ -433,7 +444,7 @@ def tab_overview():
                 html.Li(f"RNA and protein agree most with the fused result (ARI {k3['RNA']:.2f} and {k3['Protein']:.2f} at K = 3); "
                         f"CNV ({k3['CNV']:.2f}) and mutation ({k3['Mutation']:.2f}) agree very little."),
             ])),
-            card(html.H3("How to read these results"), html.Ul([
+            panel("How to read these results", "fa-lightbulb", html.Ul([
                 html.Li("Findings are exploratory. A cluster is a statistical grouping, not a validated cancer subtype."),
                 html.Li("Every omics layer helped build the clusters, so biomarker p-values are descriptive. Rank by effect size, not p-value."),
                 html.Li("Patient IDs are row numbers of the source file (source_row_######), not TCGA barcodes."),
@@ -520,10 +531,10 @@ def tab_biomarkers():
                   card(html.H4("Top features by effect size (click a row to plot it)"),
                        dash_table.DataTable(id="bm-table", columns=cols, data=bm_table_data("All"), page_size=12, sort_action="native",
                                             style_table={"overflowX": "auto"},
-                                            style_cell={"fontFamily": "Segoe UI, Arial", "fontSize": 13, "padding": "6px 8px", "textAlign": "left",
-                                                        "border": "none", "borderBottom": "1px solid #eef0f3"},
-                                            style_header={"fontWeight": 700, "color": NAVY, "borderBottom": "2px solid #dfe4ea"},
-                                            style_data_conditional=[{"if": {"state": "active"}, "backgroundColor": "#e3f1f4", "border": "1px solid #1a7a8c"}]))],
+                                            style_cell={"fontFamily": "Inter, Arial, sans-serif", "color": "#1E2A3B", "backgroundColor": "rgba(0,0,0,0)", "fontSize": 13, "padding": "6px 8px", "textAlign": "left",
+                                                        "border": "none", "borderBottom": "1px solid #E3EDF8"},
+                                            style_header={"fontWeight": 700, "color": NAVY, "borderBottom": "2px solid #DDE8F5", "backgroundColor": "rgba(0,0,0,0)"},
+                                            style_data_conditional=[{"if": {"state": "active"}, "backgroundColor": "#EAF2FC", "border": "1px solid #3B82C4"}]))],
                  className="grid grid-2"),
         html.H2("Look at one feature", className="section-title"),
         html.Div([control("Feature (type to search)", dcc.Dropdown(id="feat-select", clearable=False))], className="controls", style={"maxWidth": "420px"}),
@@ -563,11 +574,10 @@ METHODS_MD = f"""
 
 These were fixed in advance and checked for sensitivity, not tuned. Member 4 is asked to confirm them.
 
+
 ### Limitations
 
-- **Exploratory only.** No cluster here is a validated cancer subtype or a clinical diagnosis.
 - **Patient identity is unverified.** IDs are row positions in the source file. Alignment across layers is guaranteed within the file, but a row cannot be linked to a TCGA record.
-- **Weak cluster structure.** Silhouette is about 0.04 to 0.06 for every K. Patients near the K = 2 boundary are not secure (ARI 0.72 to 0.92 under sparsification).
 - **Circularity.** Clinical labels were not used to build the clusters, but ESR1/PGR are in the RNA and protein layers, so the ER/PR association partly repeats the same biology.
 - **Biomarker p-values are descriptive.** Features were tested against clusters derived from them, so a very large number come out 'significant'.
 - **Normalisation of RNA and protein** in the source data is not confirmed.
@@ -582,27 +592,38 @@ TABS = {"overview": ("Overview", tab_overview), "networks": ("Networks", tab_net
         "clinical": ("Clinical", tab_clinical), "biomarkers": ("Biomarkers", tab_biomarkers),
         "patients": ("Patient explorer", tab_patients), "methods": ("Methods & limits", tab_methods)}
 
+FONT_AWESOME = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
-# 5. APP + CALLBACKS
-app = Dash(__name__, title="SNF Patient Stratification", suppress_callback_exceptions=True)
-server = app.server          
+app = Dash(__name__, title="SNF Patient Stratification", suppress_callback_exceptions=True, external_stylesheets=[FONT_AWESOME])
+server = app.server
 
 app.layout = html.Div([
     html.Div([
-        html.H1("SNF Patient Stratification"),
-        html.P("Breast cancer multi-omics · Similarity Network Fusion + spectral clustering"),
+        html.Div(html.I(className="fa-solid fa-heart-pulse"), className="logo"),
+        html.Div([
+            html.H1("SNF Patient Stratification"),
+            html.P("Breast cancer multi-omics · Similarity Network Fusion + spectral clustering"),
+        ], className="titles"),
     ], className="header"),
     dcc.Tabs(id="tabs", value="overview", className="custom-tabs", children=[
-        dcc.Tab(label=label, value=key, className="custom-tab", selected_className="custom-tab--selected")
+        dcc.Tab(label=label, value=key, className=f"custom-tab tab-{key}", selected_className="custom-tab--selected")
         for key, (label, _) in TABS.items()]),
     html.Div(id="tab-content"),
-    html.Div("SNF Dashboard", className="footer"),
+    html.Div("OncoFusion - Dashboard", className="footer"),
 ], className="page")
 
 
 @app.callback(Output("tab-content", "children"), Input("tabs", "value"))
 def render_tab(tab):
     return TABS[tab][1]()
+
+
+@app.callback(Output("tabs", "value"), Input({"type": "nav", "slot": ALL}, "n_clicks"), prevent_initial_call=True)
+def navigate(_):
+    trig = ctx.triggered_id
+    if not trig or not ctx.triggered[0]["value"]:
+        raise PreventUpdate
+    return NAV[trig["slot"]]
 
 
 @app.callback(Output("net-heatmap", "figure"), Input("net-layer", "value"), Input("net-view", "value"))
