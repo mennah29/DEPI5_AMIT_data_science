@@ -1,2 +1,15 @@
+[project]
+name = "oncofusion-dashboard"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy",
+    "pandas",
+    "plotly",
+    "dash",
+    "scikit-learn",
+    "scipy"
+]
+
 [tool.vercel]
 entrypoint = "index:app"
