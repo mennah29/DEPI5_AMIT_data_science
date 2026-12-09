@@ -557,23 +557,12 @@ def tab_patients():
 METHODS_MD = f"""
 ### Pipeline
 
-1. **Data understanding (Member 1).** 705 patients; RNA (604 features), protein (223), CNV (860), mutation (249). Clinical columns are kept apart from the omics features.
-2. **RNA & protein preprocessing (Member 2).** Missing-value and outlier checks, constant/duplicate feature removal, feature-wise z-scoring. No extra log transform, because the source normalisation is unconfirmed.
-3. **CNV & mutation preprocessing (Member 3).** CNV kept as discrete scores (-2 … +2); mutation kept as binary 0/1.
-4. **Networks and SNF (Members 4 & 5).** One affinity network per layer, then fused by cross-diffusion (Wang et al., 2014).
-5. **Clustering and interpretation (Member 5).** Spectral clustering on the fused network, K = 2 … 10, stability checks, clinical comparison, biomarker tests with Benjamini–Hochberg correction.
-
-### SNF settings used
-
-| Setting | Value |
-|---|---|
-| Neighbours (K) | {params['K_neighbours']} |
-| Kernel scaling (mu) | {params['mu']} |
-| Iterations (t) | {params['iterations']} |
-| Distances | RNA {params['distance']['RNA']}, protein {params['distance']['Protein']}, CNV {params['distance']['CNV']}, mutation {params['distance']['Mutation']} |
-
-These were fixed in advance and checked for sensitivity, not tuned. Member 4 is asked to confirm them.
-
+1. **Data understanding.** 705 patients; RNA (604 features), protein (223), CNV (860), mutation (249). Clinical columns are kept apart from the omics features.
+2. **RNA & protein preprocessing.** Missing-value and outlier checks, constant/duplicate feature removal, feature-wise z-scoring. No extra log transform, because the source normalisation is unconfirmed.
+3. **CNV & mutation preprocessing.** CNV kept as discrete scores (-2 … +2); mutation kept as binary 0/1.
+4. **Networks and SNF.** One affinity network per layer, then fused by cross-diffusion (Wang et al., 2014).
+5. **Clustering and interpretation.** Spectral clustering on the fused network, K = 2 … 10, stability checks, clinical comparison, biomarker tests with Benjamini–Hochberg correction.
+6. **Visualization.** Creating graphs and charts that visualizes the data, alongside with this webapp.
 
 ### Limitations
 
