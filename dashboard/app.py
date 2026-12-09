@@ -563,17 +563,6 @@ METHODS_MD = f"""
 4. **Networks and SNF (Members 4 & 5).** One affinity network per layer, then fused by cross-diffusion (Wang et al., 2014).
 5. **Clustering and interpretation (Member 5).** Spectral clustering on the fused network, K = 2 … 10, stability checks, clinical comparison, biomarker tests with Benjamini–Hochberg correction.
 
-### SNF settings used
-
-| Setting | Value |
-|---|---|
-| Neighbours (K) | {params['K_neighbours']} |
-| Kernel scaling (mu) | {params['mu']} |
-| Iterations (t) | {params['iterations']} |
-| Distances | RNA {params['distance']['RNA']}, protein {params['distance']['Protein']}, CNV {params['distance']['CNV']}, mutation {params['distance']['Mutation']} |
-
-These were fixed in advance and checked for sensitivity, not tuned. Member 4 is asked to confirm them.
-
 
 ### Limitations
 
