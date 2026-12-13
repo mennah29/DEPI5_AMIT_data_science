@@ -496,11 +496,6 @@ def tab_clusters():
                  className="controls", style={"maxWidth": "520px"}),
         html.Div(id="k-note", className="caption", style={"marginBottom": "10px"}),
         html.Div([card(graph(id="k-scatter", height=460)), card(graph(id="k-sizes", height=460))], className="grid grid-main"),
-        html.H2("Stability checks", className="section-title"),
-        card(html_table(stability.assign(ARI_vs_reference=stability["ARI_vs_reference"].round(3))
-                        .rename(columns={"ARI_vs_reference": "ARI vs reference"})[["K", "test", "setting", "ARI vs reference"]]),
-             html.P("ARI = 1 means identical clusters. Lower values show how much patients near the boundary move when the method is changed.",
-                    className="caption")),
     ], className="tab-body")
 
 
