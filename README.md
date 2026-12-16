@@ -99,53 +99,9 @@ SNF is implemented in `src/snf_utils.py` following Wang et al., *Nature Methods*
 └── Onco Fusion Presentation.pptx
 ```
 
-## Run the dashboard
+## The dashboard
 
-Requires Python 3.10 or newer. The app uses the data in `dashboard/data/`, so no notebooks need to be run.
-
-```bash
-git clone https://github.com/mennah29/DEPI5_AMIT_data_science.git
-cd DEPI5_AMIT_data_science/dashboard
-python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python app.py
-```
-
-Open <http://127.0.0.1:8050>. The tabs are Overview, Networks, Clusters, Clinical, Biomarkers, Patient explorer, and Methods & limits.
-
-## Reproduce SNF, clustering and analysis
-
-The notebooks expect a flat working layout. Run these commands in Bash (Git Bash on Windows) from the repository root, on a **separate clone** so the original files stay untouched.
-
-```bash
-pip install -r notebooks/member5/requirements.txt
-
-cp data/raw/*.csv .
-cp notebooks/member5/*.ipynb src/*.py notebooks/
-cp -r results/member2/member2_outputs notebooks/
-
-cd notebooks
-for nb in 04b_SNF_Member5_completed 05_Member5_Clustering 06_Member5_Biological_Analysis; do
-  jupyter nbconvert --to notebook --execute --inplace "$nb.ipynb"
-done
-cd ..
-```
-
-Outputs are written to `notebooks/snf_outputs/` and `notebooks/member5_outputs/`.
-
-To rebuild the dashboard data from those outputs, continue with:
-
-```bash
-pip install -r dashboard/requirements.txt
-mkdir -p rebuild/Member5_executed/notebooks
-cp brca_data_w_subtypes.csv rebuild/
-cp -r notebooks/member5_outputs notebooks/snf_outputs rebuild/Member5_executed/notebooks/
-cp -r notebooks/snf_outputs rebuild/snf_outputs
-python dashboard/prepare_data.py rebuild
-```
-
-The earlier notebooks (Members 1 to 4) are kept as a record of the work, and their main outputs are already committed. They contain a Google Colab upload step or local Windows paths, so they are not part of the commands above.
+Visit the dashboard's webapp: https://oncofusion-snf.vercel.app/
 
 ## Limitations
 
